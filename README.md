@@ -46,7 +46,6 @@ Read through the "[Get Started with App Events (Android)](https://oddb.it/e2i)" 
 <resources>
   <string name="facebook_app_id">[APP_ID]</string>
   <string name="facebook_client_token">[CLIENT_TOKEN]</string>
-  <string name="fb_login_protocol_scheme">fb[APP_ID]</string>
   <string name="app_name">[APP_NAME]</string>
 </resources>
 ```
@@ -61,6 +60,8 @@ After that, add that string resource reference to your main `AndroidManifest.xml
     ...
 </application>
 ```
+
+Leave out the `com.facebook.FacebookActivity` and `com.facebook.CustomTabActivity` entries from that tutorial. They belong to Facebook Login, which this plugin does not include, and the "FacebookActivity is not declared" warning the SDK logs at startup can be ignored.
 
 ### Configure iOS
 

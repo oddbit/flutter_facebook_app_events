@@ -76,15 +76,46 @@ void main() {
   group('Facebook SDK major version', () {
     String androidMajor() => firstGroup(
           'android/build.gradle',
-          RegExp(r'facebook-android-sdk:\[(\d+)\.0,\d+\.0\)'),
+          RegExp(r'facebook-core:\[(\d+)\.0,\d+\.0\)'),
         );
 
     test('Android range spans exactly one major', () {
       final upper = firstGroup(
         'android/build.gradle',
-        RegExp(r'facebook-android-sdk:\[\d+\.0,(\d+)\.0\)'),
+        RegExp(r'facebook-core:\[\d+\.0,(\d+)\.0\)'),
       );
       expect(int.parse(upper), int.parse(androidMajor()) + 1);
+    });
+
+    test('the other SDK modules are constrained to the same range', () {
+      final gradle = read('android/build.gradle');
+      final core = RegExp(r'facebook-core:(\[\d+\.0,\d+\.0\))')
+          .firstMatch(gradle)!
+          .group(1);
+      for (final module in const [
+        'common',
+        'login',
+        'share',
+        'applinks',
+        'messenger',
+        'gamingservices',
+      ]) {
+        expect(
+          gradle,
+          contains('com.facebook.android:facebook-$module:$core'),
+          reason: 'facebook-$module must resolve to the same release',
+        );
+      }
+    });
+
+    // facebook-core needs it on Android 11+ but only facebook-common ships it.
+    test('the plugin manifest lets the SDK see the Facebook app', () {
+      expect(
+        read('android/src/main/AndroidManifest.xml'),
+        matches(RegExp(
+          r'<queries>\s*<package android:name="com\.facebook\.katana"\s*/>',
+        )),
+      );
     });
 
     test('CocoaPods follows the same major', () {

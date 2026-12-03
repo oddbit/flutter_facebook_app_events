@@ -2,4 +2,11 @@
   package="id.oddbit.flutter.facebook_app_events">
 
   <uses-permission android:name="android.permission.INTERNET"/>
+
+  <!-- facebook-core looks the Facebook app up for the attribution id and for on-device event
+       processing, but the package visibility entry it needs on Android 11+ is declared by
+       facebook-common, which this plugin does not depend on. -->
+  <queries>
+    <package android:name="com.facebook.katana"/>
+  </queries>
 </manifest>

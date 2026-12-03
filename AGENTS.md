@@ -30,7 +30,8 @@ Native error codes (`result.error("…")` in Kotlin, `FlutterError(code: "…")`
 
 The plugin follows the **major** version of the Facebook SDK (currently v19.x). Dependency ranges should stay major-only:
 
-- Android (`android/build.gradle`): `com.facebook.android:facebook-android-sdk:[19.0,20.0)`
+- Android (`android/build.gradle`): `com.facebook.android:facebook-core:[19.0,20.0)` (the App Events module only, not the umbrella `facebook-android-sdk`)
+  - The same file holds dependency `constraints` with that range for the other SDK modules (`facebook-common`, `facebook-login`, …), so a module that another plugin brings in resolves to the same release as `facebook-core`. `android/src/main/AndroidManifest.xml` declares the `<queries>` entry for `com.facebook.katana` that `facebook-core` needs but only `facebook-common` ships.
 - iOS CocoaPods (`ios/facebook_app_events.podspec`): `FBSDKCoreKit`, `~> 19.0`
 - iOS SPM (`ios/facebook_app_events/Package.swift`): `"19.0.0"..<"20.0.0"`
 

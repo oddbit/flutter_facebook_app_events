@@ -1,6 +1,12 @@
-## 0.34.1
+## 0.35.0
 
-- **Update the plugin's Android build tooling.** Android Gradle Plugin 8.13.2 (was 8.13.0) and Gradle wrapper 8.14.8 (was 8.14.6), the latest patch releases of each. This only affects building the plugin's `android/` project on its own; an app that uses the plugin builds it with the app's own AGP and Gradle versions. No Dart or native code changed, and the Facebook SDK version ranges are the same (the latest release, 19.0.1 on both platforms, was already covered).
+- **Behavior change (Android): the plugin now depends on `facebook-core` instead of the whole Facebook SDK.** App Events lives in `com.facebook.android:facebook-core`. The umbrella `facebook-android-sdk` artifact that the plugin used until now also put Facebook Login, Share, Messenger, Gaming Services and App Links into every app, together with `appcompat`, `cardview`, `browser`, `legacy-support-v4`, ZXing and Gson. The example app's release APK is 0.6 MB smaller with R8 and 1.6 MB smaller without. No permissions change. What you may have to do when upgrading:
+  - Remove `com.facebook.FacebookActivity` and `com.facebook.CustomTabActivity` from your `AndroidManifest.xml` if you added them from Meta's setup guide and do not use Facebook Login. Their classes are no longer in the app. The build does not complain, but opening an `fb<APP_ID>://` link would crash the app. The `fb_login_protocol_scheme` string is not needed either.
+  - If your app uses Facebook Login, Share or Gaming itself and has no plugin for it, add that module to your own `android/app/build.gradle`, for example `implementation "com.facebook.android:facebook-login:[19.0,20.0)"`.
+  - If your Android theme inherits from `Theme.AppCompat` and the build now fails with "resource style/Theme.AppCompat… not found", add `androidx.appcompat:appcompat` to your own `android/app/build.gradle`. It used to arrive through the Facebook SDK.
+  - The SDK logs "FacebookActivity is not declared in the AndroidManifest.xml" at startup. It can be ignored.
+- **Other Facebook SDK modules in the app are held to SDK 19.** If the app or another plugin brings in `facebook-login`, `facebook-share` or one of the other SDK modules, it resolves to the same 19.x release as `facebook-core`, as it did before. The plugin also declares the package visibility entry for the Facebook app (`com.facebook.katana`) that the SDK uses for attribution on Android 11 and later, which `facebook-core` does not declare itself.
+- **Update the plugin's Android build tooling.** Android Gradle Plugin 8.13.2 (was 8.13.0) and Gradle wrapper 8.14.8 (was 8.14.6), the latest patch releases of each. This only affects building the plugin's `android/` project on its own; an app that uses the plugin builds it with the app's own AGP and Gradle versions.
 
 ## 0.34.0
 

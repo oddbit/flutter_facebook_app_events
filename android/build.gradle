@@ -65,6 +65,18 @@ android {
         // App Events; the umbrella facebook-android-sdk artifact would also bring in login,
         // share, messenger, gaming services and app links.
         implementation("com.facebook.android:facebook-core:[19.0,20.0)")
+
+        // The SDK's modules only work together when they are on the same release. These add no
+        // dependency; they only apply when the app or another plugin (a login plugin, say)
+        // brings one of the modules in, and then hold it to the same range as facebook-core.
+        constraints {
+            implementation("com.facebook.android:facebook-common:[19.0,20.0)")
+            implementation("com.facebook.android:facebook-login:[19.0,20.0)")
+            implementation("com.facebook.android:facebook-share:[19.0,20.0)")
+            implementation("com.facebook.android:facebook-applinks:[19.0,20.0)")
+            implementation("com.facebook.android:facebook-messenger:[19.0,20.0)")
+            implementation("com.facebook.android:facebook-gamingservices:[19.0,20.0)")
+        }
     }
 }
 

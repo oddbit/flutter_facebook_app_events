@@ -76,13 +76,13 @@ void main() {
   group('Facebook SDK major version', () {
     String androidMajor() => firstGroup(
           'android/build.gradle',
-          RegExp(r'facebook-android-sdk:\[(\d+)\.0,\d+\.0\)'),
+          RegExp(r'facebook-core:\[(\d+)\.0,\d+\.0\)'),
         );
 
     test('Android range spans exactly one major', () {
       final upper = firstGroup(
         'android/build.gradle',
-        RegExp(r'facebook-android-sdk:\[\d+\.0,(\d+)\.0\)'),
+        RegExp(r'facebook-core:\[\d+\.0,(\d+)\.0\)'),
       );
       expect(int.parse(upper), int.parse(androidMajor()) + 1);
     });

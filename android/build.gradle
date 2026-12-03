@@ -61,8 +61,10 @@ android {
     }
 
     dependencies {
-        // Keep major-only range per repo guidelines.
-        implementation("com.facebook.android:facebook-android-sdk:[19.0,20.0)")
+        // Keep major-only range per repo guidelines. facebook-core is the module that holds
+        // App Events; the umbrella facebook-android-sdk artifact would also bring in login,
+        // share, messenger, gaming services and app links.
+        implementation("com.facebook.android:facebook-core:[19.0,20.0)")
     }
 }
 

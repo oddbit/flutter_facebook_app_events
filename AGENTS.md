@@ -30,7 +30,7 @@ Native error codes (`result.error("…")` in Kotlin, `FlutterError(code: "…")`
 
 The plugin follows the **major** version of the Facebook SDK (currently v19.x). Dependency ranges should stay major-only:
 
-- Android (`android/build.gradle`): `com.facebook.android:facebook-android-sdk:[19.0,20.0)`
+- Android (`android/build.gradle`): `com.facebook.android:facebook-core:[19.0,20.0)` (the App Events module only, not the umbrella `facebook-android-sdk`)
 - iOS CocoaPods (`ios/facebook_app_events.podspec`): `FBSDKCoreKit`, `~> 19.0`
 - iOS SPM (`ios/facebook_app_events/Package.swift`): `"19.0.0"..<"20.0.0"`
 

@@ -1,3 +1,7 @@
+## 0.34.1
+
+- **Update the plugin's Android build tooling.** Android Gradle Plugin 8.13.2 (was 8.13.0) and Gradle wrapper 8.14.8 (was 8.14.6), the latest patch releases of each. This only affects building the plugin's `android/` project on its own; an app that uses the plugin builds it with the app's own AGP and Gradle versions. No Dart or native code changed, and the Facebook SDK version ranges are the same (the latest release, 19.0.1 on both platforms, was already covered).
+
 ## 0.34.0
 
 - **Fix (iOS): `logPushNotificationOpen` crashed the app when `fb_push_payload` was a JSON string.** That is how Firebase Cloud Messaging delivers the entry, and it is the form the Android SDK expects, but the iOS SDK subscripts it as a dictionary without checking the type. The iOS handler now parses a string entry, stringifies a numeric `campaign`, and drops an entry it cannot bring into shape. The Android handler does the reverse and serializes a map-shaped entry to JSON, which the Android SDK used to ignore. Android also no longer fails with `INVALID_ARGUMENT` on payload values a `Bundle` cannot hold, such as lists; the SDK only reads `fb_push_payload`, so those values are left out.

@@ -111,9 +111,13 @@ void main() {
         email: 'integration@example.com',
         firstName: 'Integration',
       );
+      // The Android SDK hashes and stores the fields one at a time on a
+      // background executor, and getUserData reads the same map unlocked, so
+      // a read can see "em" before "fn". Wait for every field set here.
       final stored = await eventually(
         facebookAppEvents.getUserData,
-        (data) => data != null && data.contains('"em"'),
+        (data) =>
+            data != null && data.contains('"em"') && data.contains('"fn"'),
       );
       expect(stored, contains('"em"'));
       expect(stored, contains('"fn"'));

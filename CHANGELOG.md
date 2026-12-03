@@ -1,6 +1,6 @@
 ## 0.34.1
 
-- **Update Android toolchain** — AGP 8.13.2 (was 8.13.0) and Gradle wrapper 8.14.8 (was 8.14.6) in the plugin's own Android build and in the AGP 8 floor cell of the build-verify workflow. The example app stays on the Flutter 3.50 template toolchain (AGP 9.3.1, Gradle 9.5.0, Kotlin 2.4.21): AGP 9.5.3, Gradle 9.6+ and Kotlin 2.5.0 are available upstream but newer than current Flutter stable (3.50.1) supports. `compileSdk`/`targetSdk` stay at 36, matching Flutter's defaults, although API level 37 is stable. The Facebook Android SDK Maven range (`[19.0,20.0)`) and the iOS CocoaPods/SPM `~> 19.0` / `"19.0.0"..<"20.0.0"` pins already cover the latest releases (19.0.1 on both platforms), so no Facebook SDK dependency changes were needed this round.
+- **Update the plugin's Android build tooling.** Android Gradle Plugin 8.13.2 (was 8.13.0) and Gradle wrapper 8.14.8 (was 8.14.6), the latest patch releases of each. This only affects building the plugin's `android/` project on its own; an app that uses the plugin builds it with the app's own AGP and Gradle versions. No Dart or native code changed, and the Facebook SDK version ranges are the same (the latest release, 19.0.1 on both platforms, was already covered).
 
 ## 0.34.0
 

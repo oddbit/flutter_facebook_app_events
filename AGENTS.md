@@ -10,6 +10,14 @@ CI (`.github/workflows/build-verify.yml`) fails on unformatted Dart (`dart forma
 
 `example/integration_test/` runs the plugin inside the example app against the real Facebook SDK, on an Android emulator and an iOS simulator in CI. It is the only place the Kotlin and Swift handlers execute (the tests in `test/` mock the method channel), so a change to native behavior should come with a test there. Tests in that folder share one app process and run in file order.
 
+## Claude automation
+
+Three workflows run `anthropics/claude-code-action` on issues and pull requests. Issue and pull request text is untrusted input in all of them, so each keeps its permissions and `--allowedTools` as narrow as its job allows; do not widen them (no `Bash(*)`, no `Bash(git:*)`) without reading the action's [security notes](https://github.com/anthropics/claude-code-action/blob/main/docs/security.md).
+
+- `claude-triage.yml` — issues from authors without write access. Claude reads with a read-only token and returns a decision; a separate shell job applies it (`triage-ok`, `needs-info`, or close as not planned). It can never add `accepted`.
+- `claude-implement.yml` — the queue for issues a maintainer labeled `accepted`. A shell step enforces the limit of 3 open `claude-pr` pull requests and picks the issue before Claude starts. Claude can run only `dart format`, `flutter analyze` and `flutter test`, commits through the action's API commit tool, and opens the pull request as the Claude GitHub App. Off unless the repository variable `CLAUDE_IMPLEMENT_ENABLED` is `true`.
+- `claude-review.yml` — reviews every pull request, forks included, on `pull_request_target`. The workspace root is always the base branch, the head is a read-only copy in `pr-head/`, and nothing from the pull request is executed.
+
 ## Documentation split
 
 `README.md` is a quick start only: requirements, setup, the minimal consent and metadata configuration, the error-code table, and a troubleshooting table of links. Explanations, platform differences in depth, and troubleshooting live in the guides on the Oddbit website (https://oddbit.id/en/projects/facebook-app-events/guides, source in the `oddbit-website` repo under `data/{en,sv,id}/guides.json`). When a change needs more than a line or two of explanation, add or update a guide there and link it from the README through an `oddb.it/fbae-guide-*` short link, instead of growing the README.

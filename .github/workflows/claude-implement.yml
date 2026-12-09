@@ -1,29 +1,24 @@
 name: Claude implementation queue
 
-# Implements issues a maintainer has labeled `accepted`, one per run, and never holds more than
-# MAX_OPEN_PRS open pull requests labeled `claude-pr`. Accepted issues beyond that wait.
+# Implements issues a maintainer has labeled `accepted`, one per run, at any hour, and never holds
+# more than MAX_OPEN_PRS open pull requests by Claude. Accepted issues beyond that wait.
 #
 # Off until the repository variable CLAUDE_IMPLEMENT_ENABLED is set to `true`. Read the pull
 # request that added this file for what has to be in place first (tag protection in particular).
 #
-# Two jobs:
+# It is started by events, not by polling: claude-kick.yml dispatches it when an issue is accepted
+# or one of Claude's pull requests closes, and a run that took an issue dispatches the next one.
+# The schedule is only the way back after a usage limit, when no event will come.
 #
-#   kick       On `accepted` being added, or a `claude-pr` pull request closing (a slot opened),
-#              start a queue run. It holds no secrets and reads nothing from the event but the
-#              label names.
-#   implement  The queue run, on the hourly schedule or a dispatch. A shell step checks the limit
-#              and picks the issue BEFORE Claude starts, so a full or empty queue costs no tokens.
+# A shell step checks the limit and picks the issue BEFORE Claude starts, so a full or empty queue
+# costs no Claude usage.
 #
 # Claude always runs under `schedule` or `workflow_dispatch`, never under the issue or pull
 # request event itself: the action checks the actor of those events for write access, and the
 # person closing a pull request is often its outside author.
 on:
-  issues:
-    types: [labeled]
-  pull_request_target:
-    types: [closed]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -33,34 +28,13 @@ env:
   PR_ASSIGNEE: DennisAlund
 
 jobs:
-  kick:
-    name: Wake the queue
-    if: >-
-      vars.CLAUDE_IMPLEMENT_ENABLED == 'true' && (
-        (github.event_name == 'issues' && github.event.label.name == 'accepted') ||
-        (github.event_name == 'pull_request_target' &&
-          contains(github.event.pull_request.labels.*.name, 'claude-pr'))
-      )
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      actions: write
-    steps:
-      # A dispatch is one of the two events the workflow token is allowed to trigger.
-      - name: Dispatch a queue run
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: gh workflow run claude-implement.yml --ref "$DEFAULT_BRANCH"
-
   implement:
     name: Implement the next accepted issue
-    if: >-
-      vars.CLAUDE_IMPLEMENT_ENABLED == 'true' &&
-      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    if: vars.CLAUDE_IMPLEMENT_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      chain: ${{ steps.finish.outputs.chain }}
     # One at a time, for the whole job: the next run counts open pull requests only after this
     # one has opened its own, so two runs cannot both take the last slot.
     concurrency:
@@ -87,10 +61,15 @@ jobs:
         run: |
           set -euo pipefail
 
-          open_prs="$(gh pr list --state open --label claude-pr --limit 100 --json number --jq 'length')"
-          echo "Open claude-pr pull requests: ${open_prs} (limit ${MAX_OPEN_PRS})"
+          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+
+          # Labeled `claude-pr` or opened by the Claude app, so a pull request whose label is
+          # missing or was removed still counts.
+          open_prs="$(gh api --paginate "repos/${GH_REPO}/pulls?state=open&per_page=100" \
+            --jq '.[] | select(.user.login == "claude[bot]" or any(.labels[]; .name == "claude-pr")) | .number' \
+            | wc -l | tr -d ' ')"
           if [ "$open_prs" -ge "$MAX_OPEN_PRS" ]; then
-            echo "The queue is full. Nothing to do."
+            say "Nothing started: ${open_prs} pull requests by Claude are open, the limit is ${MAX_OPEN_PRS}."
             exit 0
           fi
 
@@ -125,11 +104,11 @@ jobs:
           done
 
           if [ -z "$picked" ]; then
-            echo "No accepted issue is waiting. Nothing to do."
+            say "Nothing started: no accepted issue is waiting."
             exit 0
           fi
 
-          echo "Picked issue #${picked}"
+          say "Picked issue #${picked} (${open_prs} of ${MAX_OPEN_PRS} pull requests open)."
           gh api -X POST "repos/${GH_REPO}/issues/${picked}/labels" -f "labels[]=in-progress" > /dev/null
           gh api -X DELETE "repos/${GH_REPO}/issues/${picked}/labels/triage-ok" > /dev/null 2>&1 || true
 
@@ -169,7 +148,9 @@ jobs:
           fi
 
       - name: Implement with Claude
+        id: claude
         if: steps.queue.outputs.issue != ''
+        continue-on-error: true # the next step decides what a failure means
         uses: anthropics/claude-code-action@v1
         env:
           # The branch the action's commit tool writes to. It is created from the default
@@ -179,7 +160,8 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # No `github_token`: the action signs in as the Claude GitHub App.
           #
-          # A run the `kick` job dispatched has github-actions[bot] as its actor. Nobody outside
+          # A run that claude-kick.yml or the previous queue run dispatched has
+          # github-actions[bot] as its actor. Nobody outside
           # the repository can start this job, so allowing that one bot admits no one else.
           allowed_bots: "github-actions"
           # Commits go through the GitHub API with the action's own tool, to CLAUDE_BRANCH only.
@@ -227,39 +209,99 @@ jobs:
 
             Do not comment on the issue. The workflow does that after you finish.
           claude_args: |
+            --model opus
             --max-turns 80
             --permission-mode acceptEdits
             --allowedTools "mcp__github_file_ops__commit_files,mcp__github_file_ops__delete_files,Bash(gh issue view ${{ steps.queue.outputs.issue }}:*),Bash(gh pr create:*),Bash(dart format:*),Bash(flutter analyze:*),Bash(flutter test:*),Bash(flutter pub get)"
             --disallowedTools "WebFetch,WebSearch,Bash(git push:*)"
 
-      # In shell, so the label that the limit counts and the "Closes" link do not depend on
-      # Claude having done them.
+      # In shell, so the label, the assignee and the "Closes" link do not depend on Claude having
+      # done them.
       - name: Check the result and tell the reporter
+        id: finish
         if: always() && steps.queue.outputs.issue != ''
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ steps.queue.outputs.issue }}
           BRANCH: ${{ steps.queue.outputs.branch }}
+          CLAUDE_OUTCOME: ${{ steps.claude.outcome }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
+          say() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
 
           pr="$(gh pr list --state open --head "$BRANCH" --json number --jq '.[0].number // empty')"
 
-          if [ -z "$pr" ]; then
-            # `in-progress` stays, so the issue is not picked again every hour.
-            gh issue comment "$ISSUE" --body "The automated implementation of this issue did not produce a pull request ([run](${RUN_URL})). A maintainer will take a look. Removing the \`in-progress\` label puts the issue back in the queue."
-            echo "::error::No pull request was opened for #${ISSUE}"
-            exit 1
+          if [ -n "$pr" ]; then
+            gh api -X POST "repos/${GH_REPO}/issues/${pr}/labels" -f "labels[]=claude-pr" > /dev/null
+            gh api -X POST "repos/${GH_REPO}/issues/${pr}/assignees" -f "assignees[]=${PR_ASSIGNEE}" > /dev/null
+
+            gh pr view "$pr" --json body --jq '.body' > "$RUNNER_TEMP/body.md"
+            if ! grep -qiE "closes #${ISSUE}([^0-9]|\$)" "$RUNNER_TEMP/body.md"; then
+              printf '\n\nCloses #%s\n' "$ISSUE" >> "$RUNNER_TEMP/body.md"
+              gh api -X PATCH "repos/${GH_REPO}/pulls/${pr}" -F "body=@${RUNNER_TEMP}/body.md" > /dev/null
+            fi
+
+            gh issue comment "$ISSUE" --body "Thank you for reporting this. A proposed fix is up in #${pr}. A maintainer will review it before anything is merged."
+            say "Pull request #${pr} for #${ISSUE}."
+            if [ "$CLAUDE_OUTCOME" != "success" ]; then
+              echo "::warning::The Claude run did not finish cleanly after opening #${pr}. See the step above."
+            fi
+            echo "chain=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
-          gh api -X POST "repos/${GH_REPO}/issues/${pr}/labels" -f "labels[]=claude-pr" > /dev/null
-          gh api -X POST "repos/${GH_REPO}/issues/${pr}/assignees" -f "assignees[]=${PR_ASSIGNEE}" > /dev/null
-
-          gh pr view "$pr" --json body --jq '.body' > "$RUNNER_TEMP/body.md"
-          if ! grep -qiE "closes #${ISSUE}([^0-9]|\$)" "$RUNNER_TEMP/body.md"; then
-            printf '\n\nCloses #%s\n' "$ISSUE" >> "$RUNNER_TEMP/body.md"
-            gh api -X PATCH "repos/${GH_REPO}/pulls/${pr}" -F "body=@${RUNNER_TEMP}/body.md" > /dev/null
+          # Did the run stop because the subscription's usage limit was reached? The action has
+          # no output for it, so it is read from the run's message log. The text patterns are
+          # what Claude Code prints ("You've hit your session limit · resets 3:45pm"), matched
+          # only on messages Claude Code wrote itself.
+          limit=false
+          if [ "$CLAUDE_OUTCOME" != "success" ] && [ -n "$EXECUTION_FILE" ] && [ -s "$EXECUTION_FILE" ] && jq -e '
+            def text: [.message.content[]? | select(.type == "text") | .text] | join(" ");
+            def limit: test("^(API Error: )?(You.ve hit your [A-Za-z ]*limit|Claude (AI )?usage limit reached)"; "i");
+            any(.[];
+              (.type == "assistant" and .error == "rate_limit")
+              or (.type == "assistant" and .message.model == "<synthetic>" and (text | limit))
+              or (.type == "rate_limit_event" and .rate_limit_info.status == "rejected")
+              or (.type == "result" and .is_error == true and (
+                .api_error_status == 429
+                or ((.result // "") | limit)
+                or ((.errors // []) | join(" ") | limit)
+              ))
+            )' "$EXECUTION_FILE" > /dev/null; then
+            limit=true
           fi
 
-          gh issue comment "$ISSUE" --body "Thank you for reporting this. A proposed fix is up in #${pr}. A maintainer will review it before anything is merged."
+          if [ "$limit" = "true" ]; then
+            # Post nothing. The issue goes back to the queue, and no next run is started: the
+            # schedule tries again later.
+            gh api -X DELETE "repos/${GH_REPO}/issues/${ISSUE}/labels/in-progress" > /dev/null 2>&1 || true
+            echo "::notice::Usage limit reached. #${ISSUE} went back to the queue."
+            say "Usage limit reached. #${ISSUE} went back to the queue."
+            exit 0
+          fi
+
+          # `in-progress` stays, so the issue is not picked again by every run.
+          gh issue comment "$ISSUE" --body "The automated implementation of this issue did not produce a pull request ([run](${RUN_URL})). A maintainer will take a look. Removing the \`in-progress\` label puts the issue back in the queue."
+          echo "chain=true" >> "$GITHUB_OUTPUT"
+          echo "::error::No pull request was opened for #${ISSUE}"
+          exit 1
+
+  # There may be room for another issue. The next run decides, and its `implement` job is in the
+  # same concurrency group, so it starts when this one has ended. A job of its own, so the job
+  # that runs Claude holds no `actions: write`.
+  next:
+    name: Start the next queue run
+    needs: implement
+    if: always() && needs.implement.outputs.chain == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Dispatch a queue run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run claude-implement.yml --ref "$GITHUB_REF_NAME"

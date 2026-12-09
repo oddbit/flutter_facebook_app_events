@@ -67,6 +67,9 @@ jobs:
 
       - name: Review with Claude
         uses: anthropics/claude-code-action@v1
+        env:
+          # The reviewer the skill dispatches runs on the same model as the main session.
+          CLAUDE_CODE_SUBAGENT_MODEL: opus
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Authors without write access need both of these. The workflow token is limited to
@@ -131,6 +134,7 @@ jobs:
             Be respectful and specific. For a contributor's pull request, thank them for it. Post
             through GitHub only; your final message is not shown to anyone.
           claude_args: |
+            --model opus
             --max-turns 40
             --permission-mode default
             --add-dir pr-head

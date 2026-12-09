@@ -115,6 +115,7 @@ jobs:
             this issue: no boilerplate, no headings, no signature, at most about 150 words.
             GitHub-flavored Markdown.
           claude_args: |
+            --model opus
             --max-turns 25
             --permission-mode default
             --allowedTools "Bash(gh issue view:*),Bash(gh issue list:*)"

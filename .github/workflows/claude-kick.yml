@@ -1,0 +1,46 @@
+name: Claude queue kick
+
+# Starts the implementation queue when something happened that can give it work, so the queue
+# does not have to poll: an issue was accepted, an issue was released from `in-progress`, or one
+# of Claude's pull requests closed and freed a place under the limit. It only dispatches
+# claude-implement.yml, which decides for itself. It holds no secrets, checks nothing out, and
+# reads nothing from the event but label names and the pull request author's login.
+#
+# Kept apart from claude-implement.yml on purpose: that workflow runs one at a time in a
+# concurrency group, and runs skipped for unrelated labels should never compete for its one
+# waiting place.
+#
+# `pull_request_target`, so this file is always read from the default branch.
+on:
+  issues:
+    types: [labeled, unlabeled]
+  pull_request_target:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  kick:
+    name: Start the queue
+    if: >-
+      vars.CLAUDE_IMPLEMENT_ENABLED == 'true' && (
+        (github.event_name == 'issues' && github.event.action == 'labeled'
+          && github.event.label.name == 'accepted') ||
+        (github.event_name == 'issues' && github.event.action == 'unlabeled'
+          && github.event.label.name == 'in-progress') ||
+        (github.event_name == 'pull_request_target' && (
+          contains(github.event.pull_request.labels.*.name, 'claude-pr')
+          || github.event.pull_request.user.login == 'claude[bot]'))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      # A dispatch is one of the two events the workflow token is allowed to trigger.
+      - name: Dispatch a queue run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run claude-implement.yml --ref "$DEFAULT_BRANCH"

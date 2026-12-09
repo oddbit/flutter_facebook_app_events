@@ -30,6 +30,9 @@ jobs:
     name: Review
     # Drafts are reviewed once they are marked ready. Bots other than Claude are skipped, as the
     # action refuses them anyway (`allowed_bots` below lists only Claude).
+    # The scheduled plumbing upgrade job opens its pull requests under a maintainer's account
+    # (or as the Claude app), so they are reviewed like any other. A job that opened them as
+    # another bot would have to be added here and to `allowed_bots`.
     if: >-
       github.event.pull_request.draft == false &&
       (!endsWith(github.actor, '[bot]') || github.actor == 'claude[bot]')

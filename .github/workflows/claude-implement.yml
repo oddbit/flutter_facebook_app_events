@@ -7,7 +7,8 @@ name: Claude implementation queue
 # request that added this file for what has to be in place first (tag protection in particular).
 #
 # It is started by events, not by polling: claude-kick.yml dispatches it when an issue is accepted
-# or one of Claude's pull requests closes, and a run that took an issue dispatches the next one.
+# or one of Claude's pull requests closes, and a run that opened a pull request dispatches the
+# next one. A run that ended without one does not: see `fail` in the publish job.
 # The schedule is only the way back after a usage limit, when no event will come.
 #
 # Three jobs, so that no write token ever shares a job with code Claude wrote:
@@ -434,7 +435,10 @@ jobs:
             echo "::error::No pull request for #${ISSUE}: $1"
             say "No pull request for #${ISSUE}: $1"
             gh issue comment "$ISSUE" --body "The automated implementation of this issue did not produce a pull request ([run](${RUN_URL})). A maintainer will take a look. Removing the \`in-progress\` label puts the issue back in the queue."
-            echo "chain=true" >> "$GITHUB_OUTPUT"
+            # The chain stops here. A run without a pull request can mean the workflow itself is
+            # broken (a refused commit, a failed setup step), and starting the next issue would
+            # take the whole backlog out of the queue the same way, one `in-progress` at a
+            # time. The schedule or the next event tries again.
             exit 1
           }
 

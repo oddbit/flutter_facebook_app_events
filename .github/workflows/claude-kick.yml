@@ -2,7 +2,8 @@ name: Claude queue kick
 
 # Starts the implementation queue when something happened that can give it work, so the queue
 # does not have to poll: an issue was accepted, an issue was released from `in-progress`, or one
-# of Claude's pull requests closed and freed a place under the limit. It only dispatches
+# of Claude's pull requests closed and freed a place under the limit. A label coming off a
+# closed issue starts nothing: a closed issue is never picked. It only dispatches
 # claude-implement.yml, which decides for itself. It holds no secrets, checks nothing out, and
 # reads nothing from the event but label names and the pull request author's login.
 #
@@ -27,6 +28,7 @@ jobs:
         (github.event_name == 'issues' && github.event.action == 'labeled'
           && github.event.label.name == 'accepted') ||
         (github.event_name == 'issues' && github.event.action == 'unlabeled'
+          && github.event.issue.state == 'open'
           && github.event.label.name == 'in-progress') ||
         (github.event_name == 'pull_request_target' && (
           contains(github.event.pull_request.labels.*.name, 'claude-pr')

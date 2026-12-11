@@ -12,6 +12,11 @@ name: Claude PR review
 #   - the pull request's head is checked out to `pr-head/` for reading only
 #   - nothing from the pull request is built, installed or executed
 #
+# Since 2 December 2026 GitHub blocks `pull_request_target` on public repositories unless an
+# Actions policy allows it (the run fails at startup otherwise). The repository policy under
+# Settings, Actions, Policies allows it for this file, claude-kick.yml and pr_cache_cleanup.yml.
+# A new workflow on this event has to be added to that policy.
+#
 # GitHub's "require approval for outside contributors" setting does not apply to this event, so a
 # review starts as soon as anyone opens or updates a pull request.
 on:
@@ -55,6 +60,9 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           path: pr-head
           persist-credentials: false
+          # checkout v7 refuses a fork's head on pull_request_target without this. It is safe
+          # here only because this job reads the copy and never builds, installs or runs it.
+          allow-unsafe-pr-checkout: true
 
       # Claude Code loads instruction files from directories it reads in, and follows links.
       # In the pull request's copy both are the author's to write, so they are removed. Changes

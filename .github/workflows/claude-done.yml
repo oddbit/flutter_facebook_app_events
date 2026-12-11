@@ -1,0 +1,36 @@
+name: Claude queue done
+
+# Takes `in-progress` off an issue when it closes, so a merged pull request does not leave
+# "implementation has started" on work that is finished.
+#
+# Only on close, never when the pull request opens or merges: while the issue is open the
+# label is the one thing that keeps the queue from picking it again. A closed issue is never
+# picked, so nothing starts because the label went. The label is removed with the workflow
+# token, whose events start no workflow, so claude-kick.yml does not see it either.
+#
+# A pull request closed without merging leaves its issue open and `in-progress`: the issue
+# would otherwise be picked and built a second time. Remove the label by hand to requeue it.
+#
+# It holds no secrets, checks nothing out, and reads nothing from the event but the issue's
+# number and label names.
+on:
+  issues:
+    types: [closed]
+
+permissions: {}
+
+jobs:
+  done:
+    name: Clear in-progress
+    if: contains(github.event.issue.labels.*.name, 'in-progress')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      issues: write
+    steps:
+      - name: Remove the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: gh api -X DELETE "repos/${GH_REPO}/issues/${ISSUE}/labels/in-progress" > /dev/null

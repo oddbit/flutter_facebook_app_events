@@ -1,13 +1,6 @@
-# Copyright (c) Oddbit (https://oddbit.id)
-#
-# This file is part of oddbit/actions.
-# Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
-#
-# An example to copy into a project and adjust. See the README.
-
 name: Agent review
 
-# Claude reviews a pull request in code and in the browser: when it is opened ready, when a
+# Claude reviews a pull request from this repository's own branches: when it is opened ready, when a
 # draft is marked ready, when it gets the label `review`, or started here with its number. Not
 # on a push. The workflow itself is oddbit/actions, review.yml: read its head for how it
 # works. This file holds the triggers and what is this project's own.

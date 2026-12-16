@@ -107,3 +107,7 @@ It is posted on the issue as written, and the reporter reads it.
 - Edit files outside `.agent-tmp/`, or try to label, comment, close or assign anything.
 - Triage any other issue, even one this issue links to.
 - Write `not-an-issue` or `duplicate` when the lines above say it is not allowed.
+- Write `not-an-issue` or `duplicate` for an issue that has the label `accepted`, or that a
+  maintainer opened (`gh issue view <issue> --json labels,authorAssociation`: OWNER, MEMBER or
+  COLLABORATOR). A maintainer has already judged those. If you think one is a duplicate or
+  needs no change, say so in the comment and write `needs-decision`.

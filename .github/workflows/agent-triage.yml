@@ -1,0 +1,55 @@
+# Copyright (c) Oddbit (https://oddbit.id)
+#
+# This file is part of oddbit/actions.
+# Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
+#
+# An example to copy into a project and adjust. See the README.
+
+name: Agent triage
+
+# Claude reads an issue before anyone accepts it and says whether an agent could build it as
+# written, until the issue is `ready`. The workflow itself is oddbit/actions, triage.yml:
+# read its head for how it works. This file holds the triggers.
+#
+# This project's part: .github/agent/triage-prompt.md.
+
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "47 1 * * *"
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Number of one issue to triage. Empty sweeps the open issues
+        type: number
+        required: false
+      sweep:
+        description: "For a sweep: only issues without a verdict, or every open issue again"
+        type: choice
+        options: [untriaged, all]
+        default: untriaged
+
+permissions: {}
+
+jobs:
+  triage:
+    uses: oddbit/actions/.github/workflows/triage.yml@main
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      actions: write
+      id-token: write
+    secrets: inherit
+    with:
+      default-assignee: DennisAlund
+      # A public repository: triage runs for everyone's issues and comments, with the
+      # workflow's read-only token, and a daily limit (the variable TRIAGE_MAX_PER_DAY, 30).
+      public: true
+      # A report that needs no change here is explained and closed, and one that another
+      # issue already covers is closed with a link to it. The prompt says when.
+      close-non-issues: true
+      close-duplicates: true

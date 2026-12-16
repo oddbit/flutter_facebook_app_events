@@ -1,0 +1,15 @@
+name: Agent site
+description: >-
+  The agent review asks every project for a running site. This one has none to start in a
+  review run, so the review is of the code only. Used by oddbit/actions (review), which takes
+  this file from main.
+outputs:
+  site:
+    description: '"running at <url>" or "not running (<why>)"'
+    value: ${{ steps.site.outputs.site }}
+runs:
+  using: composite
+  steps:
+    - id: site
+      shell: bash
+      run: echo "site=not running (a Flutter plugin has no site to open)" | tee -a "$GITHUB_OUTPUT"

@@ -1,0 +1,35 @@
+name: Agent review
+
+# Claude reviews a pull request from this repository's own branches: when it is opened ready, when a
+# draft is marked ready, when it gets the label `review`, or started here with its number. Not
+# on a push. The workflow itself is oddbit/actions, review.yml: read its head for how it
+# works. This file holds the triggers and what is this project's own.
+#
+# This project's part: .github/agent/review-prompt.md, .github/agent/site/action.yml, and the
+# commands Claude may run (`tools`).
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, labeled]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the pull request to review
+        type: number
+        required: true
+
+permissions: {}
+
+jobs:
+  review:
+    uses: oddbit/actions/.github/workflows/review.yml@main
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+      actions: read
+      id-token: write
+    secrets: inherit
+    with:
+      # Nothing of the project is installed in a review run, so there is nothing more to allow.
+      tools: "Bash(gh pr checks *)"

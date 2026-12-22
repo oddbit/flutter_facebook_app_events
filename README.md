@@ -8,6 +8,8 @@
 
 Flutter plugin for [Facebook App Events](https://oddb.it/rhg), Meta's app measurement and ad attribution SDK.
 
+Built and maintained by [Oddbit](https://oddb.it/website), a Swedish-led software studio. We build and run web, mobile and AI products for founders and CTOs.
+
 > An app event is an action that takes place in your app or on your web page such as a person installing your app or completing a purchase. Facebook App Events allows you to track these events to measure ad performance, and build audiences for ad targeting.
 
 ## Documentation
@@ -210,9 +212,9 @@ When Meta ships something that breaks Flutter apps, we email what changed and wh
 
 **Questions about using or configuring App Events:** start with the [guides](https://oddb.it/fbae-guides), then the [repository discussions](https://oddb.it/z42) or [StackOverflow](https://oddb.it/ywj).
 
-**Attribution debugging where ad spend is on the line:** if installs and purchases do not match up between your app, Events Manager and Ads Manager, that is usually not a plugin bug and not a quick answer. We offer a [Meta attribution audit](https://oddb.it/fbae-audit): a one hour diagnostic call at $300, credited in full against the audit fee if you go ahead. If the cause turns out to be a defect in this plugin, we fix it free and you keep the diagnostic.
+**Installs and purchases do not match in Ads Manager?** That is usually not a plugin bug, and not a quick answer. Start with a [free 20 minute call](https://oddb.it/fbae-audit): tell us what your numbers look like and where they disagree. If the cause is a defect in this plugin, we fix it free. If you need more help than that, our team is for hire.
 
-`facebook_app_events` is built and maintained by Oddbit, a senior-led studio shipping Flutter, Firebase and analytics integrations. If your team would like an experienced pair of hands on Meta attribution, consent flows or the app around them, [talk to us at oddbit.id](https://oddb.it/website).
+**Need engineers for the app itself?** We build and maintain Flutter apps, and many of our clients stay with us for years. [Talk to us](https://oddb.it/website).
 
 ## Getting involved
 First of all, thank you for even considering to get involved. You are a real super :star: and we :heart: you! 

@@ -318,13 +318,16 @@ jobs:
                  "Generated with" lines.
                - "pr_title" and "pr_body": the body says what changed and why, how it was tested,
                  and what CI still has to confirm. The workflow adds the `Closes` line.
+          # With CLAUDE_CODE_SUBPROCESS_ENV_SCRUB set, Claude Code forces the permission mode to
+          # `default` and ignores `acceptEdits`, so edits need their own rule. `Edit` rules cover
+          # new files too, and `./**` keeps them inside this checkout.
           claude_args: |
             --model opus
             --max-turns 80
-            --permission-mode acceptEdits
+            --permission-mode default
             --add-dir ${{ runner.temp }}/issue
-            --allowedTools "Bash(cd:*),Bash(dart format:*),Bash(flutter analyze:*),Bash(flutter test:*),Bash(flutter pub get)"
-            --disallowedTools "WebFetch,WebSearch,Bash(git:*),Bash(gh:*)"
+            --allowedTools "Edit(./**),Bash(cd:*),Bash(dart format:*),Bash(flutter analyze:*),Bash(flutter test:*),Bash(flutter pub get)"
+            --disallowedTools "WebFetch,WebSearch,Bash(git:*),Bash(gh:*),Edit(./.github/**)"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["ready","stopped"]},"reason":{"type":"string"},"commit_message":{"type":"string"},"pr_title":{"type":"string"},"pr_body":{"type":"string"}},"required":["status","reason"]}'
 
       # Did the run stop because the subscription's usage limit was reached? The action has no

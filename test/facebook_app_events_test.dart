@@ -55,7 +55,7 @@ void main() {
           arguments: <String, dynamic>{
             'name': 'AdImpression',
             'parameters': <String, dynamic>{
-              'fb_ad_type': 'interstitial',
+              'ad_type': 'interstitial',
             },
           },
         ),
@@ -183,7 +183,7 @@ void main() {
           arguments: <String, dynamic>{
             'name': 'AdClick',
             'parameters': <String, dynamic>{
-              'fb_ad_type': 'rewarded_video',
+              'ad_type': 'rewarded_video',
             },
           },
         ),

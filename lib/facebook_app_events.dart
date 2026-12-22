@@ -86,7 +86,7 @@ class FacebookAppEvents {
   static const eventNameSubmitApplication = "SubmitApplication";
 
   static const _paramNameValueToSum = "_valueToSum";
-  static const paramNameAdType = "fb_ad_type";
+  static const paramNameAdType = "ad_type";
   static const paramNameCurrency = "fb_currency";
   static const paramNameOrderId = "fb_order_id";
   static const paramNameRegistrationMethod = "fb_registration_method";

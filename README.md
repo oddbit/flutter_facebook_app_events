@@ -8,7 +8,7 @@
 
 Flutter plugin for [Facebook App Events](https://oddb.it/rhg), Meta's app measurement and ad attribution SDK.
 
-Built and maintained by [Oddbit](https://oddb.it/website), a Swedish-led software studio. We build and run web, mobile and AI products for founders and CTOs.
+Built and maintained by [Oddbit](https://oddb.it/website), a Swedish-led software studio with web, mobile and AI products in production since 2017. **Need senior Flutter engineers? [Get a free intro call](https://oddbit.id/en/contact?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=top).**
 
 > An app event is an action that takes place in your app or on your web page such as a person installing your app or completing a purchase. Facebook App Events allows you to track these events to measure ad performance, and build audiences for ad targeting.
 
@@ -214,7 +214,25 @@ When Meta ships something that breaks Flutter apps, we email what changed and wh
 
 **Installs and purchases do not match in Ads Manager?** That is usually not a plugin bug, and not a quick answer. Start with a [free 20 minute call](https://oddb.it/fbae-audit): tell us what your numbers look like and where they disagree. If the cause is a defect in this plugin, we fix it free. If you need more help than that, our team is for hire.
 
-**Need engineers for the app itself?** We build and maintain Flutter apps, and many of our clients stay with us for years. [Talk to us](https://oddb.it/website).
+## Work with the team behind this plugin
+
+**Senior engineers who stay on your product for years.** We have maintained this plugin since 2019, and we work the same way for our clients: the people who build your app keep running it after launch.
+
+- **50+ projects delivered** since 2017, in Flutter, Firebase, Google Cloud and the web
+- **Your first two engineers within a month** of signing
+- **No layers:** you talk to the engineers who write your code
+
+Three ways to work with us:
+
+| | For |
+| --- | --- |
+| **Dedicated team** | A product that needs engineers for a year or more |
+| **Project** | A defined scope: workshop, design, build and launch |
+| **[Prototype to production](https://oddbit.id/en/solutions/prototype-to-production?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us)** | An app built with AI that needs a review and hardening before real users arrive |
+
+See what we built in Flutter for [Fame Capital](https://oddbit.id/en/projects/fame-capital?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us), a digital wealth platform on web and mobile, and [FarmGate](https://oddbit.id/en/projects/farmgate?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us), an online livestock auction.
+
+**[Get a free intro call](https://oddbit.id/en/contact?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us)** or email [hello@oddbit.id](mailto:hello@oddbit.id).
 
 ## Getting involved
 First of all, thank you for even considering to get involved. You are a real super :star: and we :heart: you! 

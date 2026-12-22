@@ -1,3 +1,7 @@
+## 0.35.1
+
+- **Fix: the ad type parameter is now sent as `ad_type` instead of `fb_ad_type`** (fixes [#548](https://github.com/oddbit/flutter_facebook_app_events/issues/548)). `ad_type` is the name both Facebook SDKs define for Meta's standard ad type parameter, so the ad type was logged under a name Meta does not treat as standard. This affects `logAdImpression`, `logAdClick` and any `logEvent` call that uses `FacebookAppEvents.paramNameAdType`, on both platforms. No code changes are needed when upgrading, but reports, audiences or custom conversions built on `fb_ad_type` need to be updated to `ad_type`. App versions already in use keep sending the old name until they are updated, so expect both names for a while.
+
 ## 0.35.0
 
 - **Behavior change (Android): the plugin now depends on `facebook-core` instead of the whole Facebook SDK.** App Events lives in `com.facebook.android:facebook-core`. The umbrella `facebook-android-sdk` artifact that the plugin used until now also put Facebook Login, Share, Messenger, Gaming Services and App Links into every app, together with `appcompat`, `cardview`, `browser`, `legacy-support-v4`, ZXing and Gson. The example app's release APK is 0.6 MB smaller with R8 and 1.6 MB smaller without. No permissions change. What you may have to do when upgrading:

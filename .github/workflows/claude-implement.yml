@@ -230,15 +230,20 @@ jobs:
           flutter pub get
           (cd example && flutter pub get)
 
-      # What setup and the checks leave behind is not part of Claude's change.
+      # What setup and the checks leave behind is not part of Claude's change. A new Flutter
+      # stable may update the lockfiles or analysis_options.yaml in `pub get`, and would do so
+      # again in `flutter test` if they were restored. So the state after setup becomes a local
+      # commit, never pushed, and the patch is the difference from it. The publish job applies
+      # the patch to the default branch; if Claude edited the same lines as setup, that fails.
       - name: Keep setup and cache files out of the patch
         run: |
           set -euo pipefail
           git ls-files --others --exclude-standard >> .git/info/exclude
           if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-            echo "::error::Setup modified tracked files:"
+            echo "::notice::Setup modified tracked files. They are left out of the patch."
             git status --porcelain --untracked-files=no
-            exit 1
+            git -c user.name=setup -c user.email=setup@localhost commit --quiet --all \
+              --message "State after setup (local only)"
           fi
 
       # With bubblewrap present, the scrub also runs Claude's commands in their own PID

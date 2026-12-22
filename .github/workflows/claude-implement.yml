@@ -223,6 +223,25 @@ jobs:
         with:
           channel: stable
 
+      # With CLAUDE_CODE_SUBPROCESS_ENV_SCRUB set, Claude's commands cannot write to directories
+      # on PATH. Flutter keeps its cache in its own bin directory and fails when it is read-only,
+      # so the SDK moves off PATH and two wrapper scripts take its place there. No later step
+      # may run Flutter: Claude's commands can change the SDK. Before `pub get`, which records
+      # the SDK's path.
+      - name: Move the Flutter SDK off PATH
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/flutter-sdk"
+          bin="$RUNNER_TEMP/flutter-bin"
+          mv "$FLUTTER_ROOT" "$sdk"
+          mkdir "$bin"
+          for tool in flutter dart; do
+            printf '#!/usr/bin/env bash\nexec "%s/bin/%s" "$@"\n' "$sdk" "$tool" > "$bin/$tool"
+            chmod +x "$bin/$tool"
+          done
+          echo "FLUTTER_ROOT=$sdk" >> "$GITHUB_ENV"
+          echo "$bin" >> "$GITHUB_PATH"
+
       # Done here, from the default branch, so Claude needs no permission to install anything.
       - name: Flutter pub get
         run: |

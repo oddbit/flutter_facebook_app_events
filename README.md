@@ -6,7 +6,7 @@
 [![pub points](https://img.shields.io/pub/points/facebook_app_events)](https://oddb.it/wur)
 [![commercial support](https://img.shields.io/badge/commercial%20support-Oddbit-0a7ea4.svg)](https://oddb.it/fbae-audit)
 
-Flutter plugin for [Facebook App Events](https://oddb.it/rhg), Meta's app measurement and ad attribution SDK.
+Flutter plugin for [Meta App Events](https://oddb.it/rhg), also known as Facebook App Events: Meta's SDK for app event tracking, ad measurement and attribution.
 
 Built and maintained by [Oddbit](https://oddb.it/website), a Swedish-led software studio with web, mobile and AI products in production since 2017. **Need senior Flutter engineers? [Get a free intro call](https://oddbit.id/en/contact?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=top).**
 

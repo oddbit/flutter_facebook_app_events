@@ -234,6 +234,12 @@ See what we built in Flutter for [Fame Capital](https://oddbit.id/en/projects/fa
 
 **[Get a free intro call](https://oddbit.id/en/contact?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us)** or email [hello@oddbit.id](mailto:hello@oddbit.id).
 
+## Sponsors
+
+Does your company's app depend on this plugin? [Sponsor it on GitHub](https://github.com/sponsors/oddbit) and help us keep up with every Facebook SDK and Flutter release.
+
+Company sponsors are listed here with their name and a link. Premium sponsors get their logo near the top of this page.
+
 ## Getting involved
 First of all, thank you for even considering to get involved. You are a real super :star: and we :heart: you! 
 

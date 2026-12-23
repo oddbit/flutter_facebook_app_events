@@ -4,6 +4,8 @@ description: Flutter plugin for Meta's Facebook App Events SDK. Log app events o
 version: 0.35.1
 homepage: https://oddb.it/app-events-pubspec
 repository: https://github.com/oddbit/flutter_facebook_app_events
+funding:
+  - https://github.com/sponsors/oddbit
 
 environment:
   sdk: '>=3.3.0 <4.0.0'

@@ -1,3 +1,9 @@
+## 0.35.2
+
+- **No code changes.** The Dart API, the native handlers and the Facebook SDK versions are the same as in 0.35.1.
+- **You can now sponsor the plugin** through [GitHub Sponsors](https://github.com/sponsors/oddbit). The link is on the pub.dev page, and the README has a section for company sponsors.
+- The README introduces [Oddbit](https://oddb.it/website), the team that maintains the plugin, and how to work with us.
+
 ## 0.35.1
 
 - **Fix: the ad type parameter is now sent as `ad_type` instead of `fb_ad_type`** (fixes [#548](https://github.com/oddbit/flutter_facebook_app_events/issues/548)). `ad_type` is the name both Facebook SDKs define for Meta's standard ad type parameter, so the ad type was logged under a name Meta does not treat as standard. This affects `logAdImpression`, `logAdClick` and any `logEvent` call that uses `FacebookAppEvents.paramNameAdType`, on both platforms. No code changes are needed when upgrading, but reports, audiences or custom conversions built on `fb_ad_type` need to be updated to `ad_type`. App versions already in use keep sending the old name until they are updated, so expect both names for a while.

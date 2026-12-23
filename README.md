@@ -208,7 +208,7 @@ When Meta ships something that breaks Flutter apps, we email what changed and wh
 
 ## Getting help
 
-**Plugin defects are fixed for free, always.** If this plugin does not behave the way the native SDK documents, [open an issue](https://oddb.it/3wd).
+**When the plugin is at fault, we fix it free.** If this plugin does not behave the way the native SDK documents, [open an issue](https://oddb.it/3wd).
 
 **Questions about using or configuring App Events:** start with the [guides](https://oddb.it/fbae-guides), then the [repository discussions](https://oddb.it/z42) or [StackOverflow](https://oddb.it/ywj).
 

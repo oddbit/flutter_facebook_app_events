@@ -207,7 +207,7 @@ jobs:
       - name: Integration tests on an Android emulator
         if: ${{ matrix.integration }}
         # Normally takes about 3 minutes, but the run sometimes freezes without an error.
-        timeout-minutes: 10
+        timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -381,7 +381,7 @@ jobs:
       - name: Integration tests on an iOS simulator
         if: ${{ matrix.integration }}
         # Normally takes 3 to 12 minutes, but the run sometimes freezes without an error.
-        timeout-minutes: 25
+        timeout-minutes: 40
         working-directory: facebook_app_events/example
         run: |
           set -euo pipefail

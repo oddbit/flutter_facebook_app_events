@@ -4,11 +4,10 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202%2E0-lightgrey.svg)](https://oddb.it/qpy)
 [![pub likes](https://img.shields.io/pub/likes/facebook_app_events)](https://oddb.it/wur)
 [![pub points](https://img.shields.io/pub/points/facebook_app_events)](https://oddb.it/wur)
-[![commercial support](https://img.shields.io/badge/commercial%20support-Oddbit-0a7ea4.svg)](https://oddb.it/fbae-audit)
 
 Flutter plugin for [Facebook App Events](https://oddb.it/rhg), Meta's app measurement and ad attribution SDK.
 
-Built and maintained by [Oddbit](https://oddb.it/website), a Swedish-led software studio with web, mobile and AI products in production since 2017. **Need senior Flutter engineers? [Get a free intro call](https://oddbit.id/en/contact?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=top).**
+Built and maintained by [Oddbit](https://oddb.it/website), a Swedish-led software studio with web, mobile and AI products in production since 2017. **Want to work with us? [Email hello@oddbit.id](mailto:hello@oddbit.id).**
 
 > An app event is an action that takes place in your app or on your web page such as a person installing your app or completing a purchase. Facebook App Events allows you to track these events to measure ad performance, and build audiences for ad targeting.
 
@@ -200,39 +199,15 @@ Compare `errorCode`, not `code`: `code` is the wire string from the table, not t
 
 All guides: [oddbit.id guides for this plugin](https://oddb.it/fbae-guides).
 
-## Compatibility alerts
-
-When Meta ships something that breaks Flutter apps, we email what changed and what to do about it. A few times a year, only when something real happened. Not a newsletter.
-
-[Subscribe to compatibility alerts](https://oddb.it/fbae-alerts)
-
 ## Getting help
 
 **When the plugin is at fault, we fix it free.** If this plugin does not behave the way the native SDK documents, [open an issue](https://oddb.it/3wd).
 
 **Questions about using or configuring App Events:** start with the [guides](https://oddb.it/fbae-guides), then the [repository discussions](https://oddb.it/z42) or [StackOverflow](https://oddb.it/ywj).
 
-**Installs and purchases do not match in Ads Manager?** That is usually not a plugin bug, and not a quick answer. Start with a [free 20 minute call](https://oddb.it/fbae-audit): tell us what your numbers look like and where they disagree. If the cause is a defect in this plugin, we fix it free. If you need more help than that, our team is for hire.
+## Want to work with us?
 
-## Work with the team behind this plugin
-
-**Senior engineers who stay on your product for years.** We have maintained this plugin since 2019, and we work the same way for our clients: the people who build your app keep running it after launch.
-
-- **50+ projects delivered** since 2017, in Flutter, Firebase, Google Cloud and the web
-- **Your first two engineers within a month** of signing
-- **No layers:** you talk to the engineers who write your code
-
-Three ways to work with us:
-
-| | For |
-| --- | --- |
-| **Dedicated team** | A product that needs engineers for a year or more |
-| **Project** | A defined scope: workshop, design, build and launch |
-| **[Prototype to production](https://oddbit.id/en/solutions/prototype-to-production?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us)** | An app built with AI that needs a review and hardening before real users arrive |
-
-See what we built in Flutter for [Fame Capital](https://oddbit.id/en/projects/fame-capital?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us), a digital wealth platform on web and mobile, and [FarmGate](https://oddbit.id/en/projects/farmgate?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us), an online livestock auction.
-
-**[Get a free intro call](https://oddbit.id/en/contact?utm_source=pub.dev&utm_medium=readme&utm_campaign=facebook_app_events&utm_content=work-with-us)** or email [hello@oddbit.id](mailto:hello@oddbit.id).
+If you like how we maintain this plugin, we build Flutter, Firebase and web products for clients the same way. [Email hello@oddbit.id](mailto:hello@oddbit.id) and tell us what you are working on.
 
 ## Sponsors
 

@@ -207,7 +207,7 @@ All guides: [oddbit.id guides for this plugin](https://oddb.it/fbae-guides).
 
 ## Want to work with us?
 
-If you like how we maintain this plugin, we build Flutter, Firebase and web products for clients the same way. [Email hello@oddbit.id](mailto:hello@oddbit.id) and tell us what you are working on.
+Oddbit is a Swedish-founded software studio. A dedicated team of our engineers builds your web app, mobile app or AI feature, and the same people keep running it after launch. If you like how we maintain this plugin, [email hello@oddbit.id](mailto:hello@oddbit.id).
 
 ## Sponsors
 
